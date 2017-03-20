@@ -2,8 +2,7 @@
 #define INPUTLISTENER_H
 
 
-class InputListener
-{
+class InputListener {
 public:
     InputListener();
 };

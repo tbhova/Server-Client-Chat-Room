@@ -1,6 +1,5 @@
 #include "inputlistener.h"
 
-InputListener::InputListener()
-{
+InputListener::InputListener() {
 
 }
