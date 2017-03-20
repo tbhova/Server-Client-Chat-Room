@@ -4,6 +4,7 @@ CONFIG -= app_bundle
 
 TEMPLATE = app
 
-TARGET = Server-Client-Chat-Room
+TARGET = ServerProgram
 
-SOURCES += main.cpp
+SOURCES += \
+    servermain.cpp
