@@ -1,0 +1,21 @@
+#ifndef MESSAGEPARSER_H
+#define MESSAGEPARSER_H
+
+#include <QObject>
+
+class MessageParser : public QObject {
+    Q_OBJECT
+
+public:
+    MessageParser();
+    void parseMessage(const QString message);
+signals:
+    void nameChanged(const QString name);
+    void listClients();
+    void sendMessage(const QString client, const QString message);
+    void shutDownAll(const QString password);
+    void broadcastMessage(const QString message);
+    void invalidOption(const QString option);
+};
+
+#endif // MESSAGEPARSER_H

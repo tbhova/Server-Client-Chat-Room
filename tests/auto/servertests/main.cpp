@@ -1,4 +1,6 @@
-#include "servertest.h"
+#include "messageparser.cpp"
+
+#include "messageparsetest.h"
 
 #include <gtest/gtest.h>
 

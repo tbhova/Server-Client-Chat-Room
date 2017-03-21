@@ -4,9 +4,16 @@ TEMPLATE = app
 CONFIG += console c++11
 CONFIG -= app_bundle
 CONFIG += thread
-CONFIG -= qt
 
-HEADERS += \    
-    servertest.h
+QT += core testlib
 
-SOURCES +=     main.cpp
+HEADERS += \     
+    $$files(../../../clientSrc/*.h) \
+    $$files(../../../serverSrc/*.h) \
+    messageparsetest.h
+
+SOURCES +=     \
+    main.cpp
+
+INCLUDEPATH += ../../../clientSrc
+INCLUDEPATH += ../../../serverSrc
