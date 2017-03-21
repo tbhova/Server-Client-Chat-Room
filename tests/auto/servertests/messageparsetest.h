@@ -144,3 +144,15 @@ TEST_F(MessageParserTest, TestInvalidOption) {
     QString actualOption = spy->takeFirst().at(0).toString();
     ASSERT_EQ(actualOption, "/invalid");
 }
+
+TEST_F(MessageParserTest, TestInvalidNoOption) {
+    parser->parseMessage("/");
+
+    QSignalSpy* spy = getSpy("invalidSpy");
+    QList<QSignalSpy*> spies = getOtherSpies("invalidSpy");
+    ASSERT_NO_FATAL_FAILURE(assertCalled(spy));
+    ASSERT_NO_FATAL_FAILURE(assertOthersNotCalled(spies));
+
+    QString actualOption = spy->takeFirst().at(0).toString();
+    ASSERT_EQ(actualOption, "/");
+}

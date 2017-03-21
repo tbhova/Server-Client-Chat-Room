@@ -16,6 +16,9 @@ signals:
     void shutDownAll(const QString password);
     void broadcastMessage(const QString message);
     void invalidOption(const QString option);
+
+private:
+    QString getOption(const QString message) const;
 };
 
 #endif // MESSAGEPARSER_H
