@@ -9,7 +9,9 @@ TARGET = ServerProgram
 
 SOURCES += \
     servermain.cpp \
-    messageparser.cpp
+    messageparser.cpp \
+    server.cpp
 
 HEADERS += \
-    messageparser.h
+    messageparser.h \
+    server.h

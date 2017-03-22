@@ -1,0 +1,55 @@
+#include "server.h"
+
+Server::Server() {
+    parser = new MessageParser();
+    clients = new QMap<QString, QString>();
+
+    connect(parser, &MessageParser::nameChanged, this, &Server::nameChanged);
+    connect(parser, &MessageParser::listClients, this, &Server::listClients);
+    connect(parser, &MessageParser::sendMessage, this, &Server::sendMessage);
+    connect(parser, &MessageParser::shutDownAll, this, &Server::shutDownAll);
+    connect(parser, &MessageParser::broadcastMessage, this, &Server::broadcastMessage);
+    connect(parser, &MessageParser::invalidOption, this, &Server::invalidOption);
+}
+
+Server::~Server() {
+    delete parser;
+    delete clients;
+}
+
+void Server::incomingMessage(const QString message) {
+    parser->parseMessage(message);
+}
+
+void Server::nameChanged(const QString name) {
+#warning handle names with spaces as error?
+
+}
+
+void Server::listClients() {
+    QString message = "Clients: ";
+    foreach (QString client, clients) {
+        message += client;
+        message += ", ";
+    }
+    message = message.left(message.size() - 2);
+    //TODO socket write message
+}
+
+void Server::sendMessage(const QString client, const QString message) {
+
+}
+
+void Server::shutDownAll(const QString password) {
+    if (password == shutDownPassword) {
+        //TODO broadcast shutdown password
+    }
+}
+
+void Server::broadcastMessage(const QString message) {
+
+}
+
+void Server::invalidOption(const QString option) {
+
+}
