@@ -19,6 +19,9 @@ signals:
 
 private:
     QString getOption(const QString message) const;
+    QString getArguments(const QString message) const;
+    QString getFirstArgument(const QString message) const;
+    QString getRemainingArguments(const QString message) const;
 };
 
 #endif // MESSAGEPARSER_H
