@@ -2,7 +2,7 @@
 
 Server::Server() {
     parser = new MessageParser();
-    clients = new QMap<QString, QString>();
+    clients = new QMap<QString, ServerSocket*>();
 
     connect(parser, &MessageParser::nameChanged, this, &Server::nameChanged);
     connect(parser, &MessageParser::listClients, this, &Server::listClients);
@@ -28,9 +28,9 @@ void Server::nameChanged(const QString name) {
 
 void Server::listClients() {
     QString message = "Clients: ";
-    foreach (QString client, clients) {
-        message += client;
-        message += ", ";
+    for (QMap<QString, ServerSocket*>::const_iterator it = clients->begin(); it != clients->end(); ++it) {
+        message += it.key();
+        message += " ,";
     }
     message = message.left(message.size() - 2);
     //TODO socket write message
