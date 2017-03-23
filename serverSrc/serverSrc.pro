@@ -10,8 +10,12 @@ TARGET = ServerProgram
 SOURCES += \
     servermain.cpp \
     messageparser.cpp \
-    server.cpp
+    server.cpp \
+    serversocketmanager.cpp \
+    serversocket.cpp
 
 HEADERS += \
     messageparser.h \
-    server.h
+    server.h \
+    serversocketmanager.h \
+    serversocket.h
