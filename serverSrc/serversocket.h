@@ -2,11 +2,13 @@
 #define SERVERSOCKET_H
 
 #include <QObject>
+#include <netinet/in.h>
 
 class ServerSocket : public QObject {
     Q_OBJECT
 public:
-    explicit ServerSocket(QObject *parent = 0);
+    explicit ServerSocket(struct sockaddr_in* serverAddress, QObject *parent = 0);
+    int getSocketFd() { return socketFileDescriptor; }
 
 signals:
 

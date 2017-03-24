@@ -13,4 +13,17 @@ ServerSocketManager::ServerSocketManager(QObject *parent) : QObject(parent) {
     serverAddress.sin_addr.s_addr = htonl(INADDR_ANY);
 
     serverAddress.sin_port = htons(6513);
+
+    fds = new fd_set();
+}
+
+ServerSocketManager::~ServerSocketManager() {
+    foreach (ServerSocket* socket, sockets) {
+        delete socket;
+    }
+}
+
+void ServerSocketManager::addSocket() {
+    sockets.push_back(new ServerSocket(serverAddress));
+    FD_SET(sockets.last()->getSocketFd(), fds);
 }
