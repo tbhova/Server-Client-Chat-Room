@@ -24,6 +24,16 @@ ServerSocketManager::~ServerSocketManager() {
 }
 
 void ServerSocketManager::addSocket() {
-    sockets.push_back(new ServerSocket(serverAddress));
+    sockets.push_back(new ServerSocket(&serverAddress));
     FD_SET(sockets.last()->getSocketFd(), fds);
+}
+
+int ServerSocketManager::getMaxFd() {
+    int maxFd = 0;
+    foreach (ServerSocket* socket, sockets) {
+        if (socket->getSocketFd() > maxFd) {
+            maxFd = socket->getSocketFd();
+        }
+    }
+    return maxFd;
 }

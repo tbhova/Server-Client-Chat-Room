@@ -4,17 +4,18 @@
 #include <QObject>
 #include <QVector>
 #include <netinet/in.h>
-#include <sys/select.h>
 
 #include "serversocket.h"
 
 class ServerSocketManager : public QObject {
     Q_OBJECT
+
 public:
     explicit ServerSocketManager(QObject *parent = 0);
     ~ServerSocketManager();
 
-
+    fd_set* getFds() { return fds; }
+    int getMaxFd();
 
 signals:
 

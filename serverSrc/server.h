@@ -6,6 +6,7 @@
 
 #include "messageparser.h"
 #include "serversocket.h"
+#include "serversocketmanager.h"
 
 class Server : public QObject {
     Q_OBJECT
@@ -13,6 +14,7 @@ class Server : public QObject {
 public:
     Server();
     ~Server();
+    void run();
 
 private slots:
     void incomingMessage(const QString message);
@@ -25,9 +27,10 @@ private slots:
     void invalidOption(const QString option);
 
 private:
-    MessageParser *parser;
+    MessageParser* parser;
     QMap<QString, ServerSocket*> *clients;
     const QString shutDownPassword = "topSecret";
+    ServerSocketManager* manager;
 };
 
 #endif // SERVER_H

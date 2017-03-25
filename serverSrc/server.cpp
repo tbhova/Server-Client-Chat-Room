@@ -1,8 +1,12 @@
+#include <sys/select.h>
+
 #include "server.h"
+#include "serversocketmanager.h"
 
 Server::Server() {
     parser = new MessageParser();
     clients = new QMap<QString, ServerSocket*>();
+    manager = new ServerSocketManager(this);
 
     connect(parser, &MessageParser::nameChanged, this, &Server::nameChanged);
     connect(parser, &MessageParser::listClients, this, &Server::listClients);
@@ -15,6 +19,7 @@ Server::Server() {
 Server::~Server() {
     delete parser;
     delete clients;
+    delete manager;
 }
 
 void Server::incomingMessage(const QString message) {
@@ -52,4 +57,18 @@ void Server::broadcastMessage(const QString message) {
 
 void Server::invalidOption(const QString option) {
 
+}
+
+void Server::run() {
+    while (true) {
+        fd_set* fds = manager->getFds();
+        int maxFd = manager->getMaxFd();
+        int numberReady = select(maxFd+1, fds, NULL, NULL, NULL);
+        for (int fd = 0; fd < maxFd && numberReady > 0; fd++) {
+            if (FD_ISSET(fd, fds)) {
+                numberReady--;
+                // TODO read from fd
+            }
+        }
+    }
 }
