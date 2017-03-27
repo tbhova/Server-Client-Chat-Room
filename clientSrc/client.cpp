@@ -18,10 +18,11 @@ Client::~Client() {
 
 void Client::run() {
     fd_set fds;
+    FD_ZERO (&fds);
     FD_SET(0, &fds); //STD in
     FD_SET(clientSocket->getSocketFd(), &fds);
     while (true) {
-        int numberReady = select(clientSocket->getSocketFd(), &fds, NULL, NULL, NULL);
+        int numberReady = select(clientSocket->getSocketFd() + 1, &fds, NULL, NULL, NULL);
 
         if (FD_ISSET(0, &fds)) {
             numberReady--;

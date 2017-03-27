@@ -1,8 +1,10 @@
 #include <sys/socket.h>
+#include <arpa/inet.h>
 #include <stdio.h>
 #include <unistd.h>
 #include <stdlib.h>
 #include <string.h>
+#include <iostream>
 
 #include "clientsocketmanager.h"
 
@@ -23,12 +25,16 @@ ClientSocketManager::ClientSocketManager() {
     serverAddress.sin_family = AF_INET;
     // port 6513
     serverAddress.sin_port = htons(6513);
+    // localhost
+    serverAddress.sin_addr.s_addr = inet_addr("127.0.0.1");
 
     // Step 3. Connect to server
+    cout << "Connecting to server..." << endl;
     if (connect(clientSocketFd, (sockaddr*)(&serverAddress), sizeof(serverAddress)) < 0) {
         perror("connect");
         exit(1);
     }
+    cout << "Sucessfully connected to server..." << endl;
 }
 
 string ClientSocketManager::readData() {

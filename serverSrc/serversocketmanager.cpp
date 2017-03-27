@@ -14,6 +14,13 @@ ServerSocketManager::ServerSocketManager(/*QObject *parent = 0*/) {
         exit(1);
     }
 
+    // Step 1.5 Set the socket to accept multiple connections
+    int socketOption = 1;
+    if (setsockopt(socketFileDescriptor, SOL_SOCKET, SO_REUSEADDR, (char*)&socketOption, sizeof(socketOption)) < 0) {
+        perror("setsockopt");
+        exit(1);
+    }
+
 
     // Step 2. initialize the serverAddress struct
     memset(&serverAddress, '0', sizeof(serverAddress));

@@ -1,10 +1,14 @@
 #include <sys/select.h>
+#include <iostream>
 
 #include "server.h"
+
+using namespace std;
 
 Server::Server() {
     parser = new MessageParser();
     manager = new ServerSocketManager();
+    FD_ZERO(&fds);
 
     connect(parser, &MessageParser::nameChanged, this, &Server::nameChanged);
     connect(parser, &MessageParser::listClients, this, &Server::listClients);
@@ -59,7 +63,11 @@ void Server::invalidOption(const QString option) {
 void Server::run() {
     while (true) {
         int maxFd = getMaxFd();
+        FD_SET(manager->getMasterSocket(), &fds);
+
+        cout << "Waiting on select..." << endl;
         int numberReady = select(maxFd+1, &fds, NULL, NULL, NULL);
+        cout << "Some select even occurred..." << endl;
 
         if (numberReady > 0 && FD_ISSET(manager->getMasterSocket(), &fds)) {
             numberReady--;
