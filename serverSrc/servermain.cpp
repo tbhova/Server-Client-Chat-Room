@@ -2,7 +2,7 @@
 #include "server.h"
 
 int main(int , char **) {
-    std::cout << "Hello World from server!\n";
+    std::cout << "Hello World from server!" << std::endl;
 
     Server server;
     server.run();

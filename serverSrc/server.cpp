@@ -1,12 +1,10 @@
 #include <sys/select.h>
 
 #include "server.h"
-#include "socketmanager.h"
 
 Server::Server() {
     parser = new MessageParser();
-    clients = new QMap<QString, ServerSocket*>();
-    manager = new SocketManager();
+    manager = new ServerSocketManager();
 
     connect(parser, &MessageParser::nameChanged, this, &Server::nameChanged);
     connect(parser, &MessageParser::listClients, this, &Server::listClients);
@@ -18,7 +16,6 @@ Server::Server() {
 
 Server::~Server() {
     delete parser;
-    delete clients;
     delete manager;
 }
 
@@ -33,7 +30,7 @@ void Server::nameChanged(const QString name) {
 
 void Server::listClients() {
     QString message = "Clients: ";
-    for (QMap<QString, ServerSocket*>::const_iterator it = clients->begin(); it != clients->end(); ++it) {
+    for (QMap<QString, int>::const_iterator it = clients.begin(); it != clients.end(); ++it) {
         message += it.key();
         message += " ,";
     }
@@ -68,13 +65,21 @@ void Server::run() {
         if (numberReady > 0 && FD_ISSET(manager->getMasterSocket(), fds)) {
             numberReady--;
             // accept a new client connection
+            int newSocket = manager->addSocket();
+            QString clientName = manager->readFromSocket(newSocket);
+            clients.insert(clientName, newSocket);
 
+            // greet the new client
+            QString greeting = "Welcome to the chat " + clientName;
+            manager->writeToSocket(greeting, newSocket);
         }
 
         for (int fd = 0; fd < maxFd && numberReady > 0; fd++) {
             if (FD_ISSET(fd, fds)) {
                 numberReady--;
-                // TODO read from fd
+                QString message = manager->readFromSocket(fd);
+                parser->parseMessage(message);
+                manager->writeToSocket("Received " + message, fd);
             }
         }
     }

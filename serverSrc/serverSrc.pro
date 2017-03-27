@@ -11,13 +11,9 @@ SOURCES += \
     servermain.cpp \
     messageparser.cpp \
     server.cpp \
-    serversocketmanager.cpp \
-    serversocket.cpp \
-    socketmanager.cpp
+    serversocketmanager.cpp
 
 HEADERS += \
     messageparser.h \
     server.h \
-    serversocketmanager.h \
-    serversocket.h \
-    socketmanager.h
+    serversocketmanager.h

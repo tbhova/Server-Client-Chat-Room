@@ -1,5 +1,6 @@
 #include "messageparser.cpp"
 #include "server.cpp"
+#include "serversocketmanager.cpp"
 
 #include "messageparsetest.h"
 
