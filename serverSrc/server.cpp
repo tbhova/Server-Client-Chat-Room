@@ -1,12 +1,12 @@
 #include <sys/select.h>
 
 #include "server.h"
-#include "serversocketmanager.h"
+#include "socketmanager.h"
 
 Server::Server() {
     parser = new MessageParser();
     clients = new QMap<QString, ServerSocket*>();
-    manager = new ServerSocketManager(this);
+    manager = new SocketManager();
 
     connect(parser, &MessageParser::nameChanged, this, &Server::nameChanged);
     connect(parser, &MessageParser::listClients, this, &Server::listClients);
@@ -64,6 +64,13 @@ void Server::run() {
         fd_set* fds = manager->getFds();
         int maxFd = manager->getMaxFd();
         int numberReady = select(maxFd+1, fds, NULL, NULL, NULL);
+
+        if (numberReady > 0 && FD_ISSET(manager->getMasterSocket(), fds)) {
+            numberReady--;
+            // accept a new client connection
+
+        }
+
         for (int fd = 0; fd < maxFd && numberReady > 0; fd++) {
             if (FD_ISSET(fd, fds)) {
                 numberReady--;

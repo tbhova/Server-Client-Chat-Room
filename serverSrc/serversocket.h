@@ -7,7 +7,9 @@
 class ServerSocket : public QObject {
     Q_OBJECT
 public:
-    explicit ServerSocket(struct sockaddr_in* serverAddress, QObject *parent = 0);
+    explicit ServerSocket(int socketFD, QObject *parent = 0);
+    virtual ~ServerSocket() {}
+
     int getSocketFd() { return socketFileDescriptor; }
 
 signals:
