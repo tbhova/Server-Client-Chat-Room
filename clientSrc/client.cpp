@@ -2,8 +2,11 @@
 #include <stdio.h>
 #include <unistd.h>
 #include <stdlib.h>
+#include <iostream>
 
 #include "client.h"
+
+using namespace std;
 
 Client::Client() {
     clientSocket = new ClientSocketManager();
@@ -15,20 +18,34 @@ Client::~Client() {
 
 void Client::run() {
     fd_set fds;
-    FD_SET(1, &fds);
+    FD_SET(0, &fds); //STD in
     FD_SET(clientSocket->getSocketFd(), &fds);
     while (true) {
         int numberReady = select(clientSocket->getSocketFd(), &fds, NULL, NULL, NULL);
 
-        if (FD_ISSET(1, &fds)) {
-
+        if (FD_ISSET(0, &fds)) {
             numberReady--;
+            string data;
+            cin >> data;
+            parseInput(data);
         }
 
+        if (FD_ISSET(clientSocket->getSocketFd(), &fds)) {
+            string data = clientSocket->readData();
+#warning add delimiter processing
+            cout << data;
+        }
 
         if (numberReady > 0) {
             perror("select");
             exit(1);
         }
     }
+}
+
+void Client::parseInput(string input) {
+    if (input == "/quit") {
+        exit(0);
+    }
+    clientSocket->writeData(input);
 }

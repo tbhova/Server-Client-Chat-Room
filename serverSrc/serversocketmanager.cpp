@@ -4,6 +4,8 @@
 
 #include "serversocketmanager.h"
 
+using namespace std;
+
 ServerSocketManager::ServerSocketManager(/*QObject *parent = 0*/) {
     // Step 1. create master socket
     socketFileDescriptor = socket(AF_INET, SOCK_STREAM, 0);
@@ -37,6 +39,7 @@ ServerSocketManager::ServerSocketManager(/*QObject *parent = 0*/) {
 }
 
 ServerSocketManager::~ServerSocketManager() {
+
 }
 
 int ServerSocketManager::addSocket() {
@@ -64,11 +67,15 @@ QString ServerSocketManager::readFromSocket(const int socketFd) const {
 }
 
 void ServerSocketManager::writeToSocket(const QString data, const int socketFd) const {
-    int size = data.size();
+    const int size = data.size();
     char buf[512];
 
     for (int bytesWritten = 0; bytesWritten < size; bytesWritten += sizeof(buf)) {
         const int bytesToWrite = sizeof(buf) < size ? sizeof(buf) : size;
-        write(socketFd, buf, bytesToWrite);
+        strcpy(buf, data.mid(bytesWritten, bytesToWrite).toStdString().c_str());
+        if (write(socketFd, buf, bytesToWrite) != bytesToWrite) {
+            perror("write");
+            exit(1);
+        }
     }
 }

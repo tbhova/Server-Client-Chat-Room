@@ -12,6 +12,8 @@ public:
 
 private:
     ClientSocketManager* clientSocket;
+
+    void parseInput(std::string input);
 };
 
 #endif // CLIENT_H

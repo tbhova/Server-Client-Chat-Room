@@ -6,6 +6,8 @@
 
 #include "clientsocketmanager.h"
 
+using namespace std;
+
 ClientSocketManager::ClientSocketManager() {
     // Step 1. create the socket
     clientSocketFd = socket(AF_INET, SOCK_STREAM, 0);
@@ -26,5 +28,32 @@ ClientSocketManager::ClientSocketManager() {
     if (connect(clientSocketFd, (sockaddr*)(&serverAddress), sizeof(serverAddress)) < 0) {
         perror("connect");
         exit(1);
+    }
+}
+
+string ClientSocketManager::readData() {
+    string data = "";
+
+    char buf[512];
+
+    int bytes;
+    while ((bytes = read(clientSocketFd, &buf, sizeof(buf))) > 0) {
+        data.append(buf, bytes);
+    }
+
+    return data;
+}
+
+void ClientSocketManager::writeData(const string data) {
+    const int size = data.size();
+    char buf[512];
+
+    for (int bytesWritten = 0; bytesWritten < size; bytesWritten += sizeof(buf)) {
+        const int bytesToWrite = sizeof(buf) < size ? sizeof(buf) : size;
+        strcpy(buf, data.substr(bytesWritten, bytesToWrite).c_str());
+        if (write(clientSocketFd, buf, bytesToWrite) != bytesToWrite) {
+            perror("write");
+            exit(1);
+        }
     }
 }
