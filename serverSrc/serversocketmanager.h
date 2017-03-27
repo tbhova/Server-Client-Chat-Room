@@ -13,8 +13,6 @@ public:
 
     virtual ~ServerSocketManager();
 
-    fd_set* getFds() { return fds; }
-    int getMaxFd() const;
     int addSocket();
     int getMasterSocket() const { return socketFileDescriptor; }
     QString readFromSocket(const int socketFd) const;
@@ -23,9 +21,7 @@ public:
 private:
     void monitorSockets();
 
-    QVector<int> clientSockets;
     struct sockaddr_in serverAddress;
-    fd_set* fds;
     int socketFileDescriptor = 0;
 };
 

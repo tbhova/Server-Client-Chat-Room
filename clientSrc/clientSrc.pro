@@ -8,6 +8,10 @@ TEMPLATE = app
 TARGET = ClientProgram
 
 SOURCES += \
-    clientmain.cpp
+    clientmain.cpp \
+    client.cpp \
+    clientsocketmanager.cpp
 
-HEADERS +=
+HEADERS += \
+    client.h \
+    clientsocketmanager.h

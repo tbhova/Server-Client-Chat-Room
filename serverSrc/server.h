@@ -30,6 +30,9 @@ private:
     QMap<QString, int> clients;
     const QString shutDownPassword = "topSecret";
     ServerSocketManager* manager;
+    fd_set fds;
+
+    int getMaxFd();
 };
 
 #endif // SERVER_H

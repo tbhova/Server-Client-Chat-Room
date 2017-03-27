@@ -1,4 +1,3 @@
-#include <netinet/in.h>
 #include <sys/socket.h>
 #include <stdio.h>
 #include <unistd.h>
@@ -35,26 +34,9 @@ ServerSocketManager::ServerSocketManager(/*QObject *parent = 0*/) {
 
     // Step 4. establish and set wait queue to 10 pending connections
     listen(socketFileDescriptor, 10);
-
-
-    fds = new fd_set();
 }
 
 ServerSocketManager::~ServerSocketManager() {
-//        foreach (ServerSocket* socket, clientSockets) {
-//            delete socket;
-//        }
-        delete fds;
-}
-
-int ServerSocketManager::getMaxFd() const {
-    int maxFd = 0;
-    foreach (int socket, clientSockets) {
-        if (socket > maxFd) {
-            maxFd = socket;
-        }
-    }
-    return maxFd;
 }
 
 int ServerSocketManager::addSocket() {

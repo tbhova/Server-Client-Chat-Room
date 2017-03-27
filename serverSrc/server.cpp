@@ -58,16 +58,16 @@ void Server::invalidOption(const QString option) {
 
 void Server::run() {
     while (true) {
-        fd_set* fds = manager->getFds();
-        int maxFd = manager->getMaxFd();
-        int numberReady = select(maxFd+1, fds, NULL, NULL, NULL);
+        int maxFd = getMaxFd();
+        int numberReady = select(maxFd+1, &fds, NULL, NULL, NULL);
 
-        if (numberReady > 0 && FD_ISSET(manager->getMasterSocket(), fds)) {
+        if (numberReady > 0 && FD_ISSET(manager->getMasterSocket(), &fds)) {
             numberReady--;
             // accept a new client connection
             int newSocket = manager->addSocket();
             QString clientName = manager->readFromSocket(newSocket);
             clients.insert(clientName, newSocket);
+            FD_SET(newSocket, &fds);
 
             // greet the new client
             QString greeting = "Welcome to the chat " + clientName;
@@ -75,7 +75,7 @@ void Server::run() {
         }
 
         for (int fd = 0; fd < maxFd && numberReady > 0; fd++) {
-            if (FD_ISSET(fd, fds)) {
+            if (FD_ISSET(fd, &fds)) {
                 numberReady--;
                 QString message = manager->readFromSocket(fd);
                 parser->parseMessage(message);
@@ -83,4 +83,14 @@ void Server::run() {
             }
         }
     }
+}
+
+int Server::getMaxFd() {
+    int max = 0;
+    foreach (int fd, clients) {
+        if (fd > max) {
+            max = fd;
+        }
+    }
+    return max;
 }
