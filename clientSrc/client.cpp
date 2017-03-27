@@ -21,6 +21,13 @@ void Client::run() {
     FD_ZERO (&fds);
     FD_SET(0, &fds); //STD in
     FD_SET(clientSocket->getSocketFd(), &fds);
+
+    char username[L_cuserid];
+    if (cuserid(username) == NULL) {
+       perror("cuserid");
+       exit(1);
+    }
+    clientSocket->writeData(string("/name ") + username);
     while (true) {
         int numberReady = select(clientSocket->getSocketFd() + 1, &fds, NULL, NULL, NULL);
 

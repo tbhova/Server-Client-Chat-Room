@@ -29,7 +29,7 @@ void Server::incomingMessage(const QString message) {
 
 void Server::nameChanged(const QString name) {
 #warning handle names with spaces as error?
-
+    cout << name.toStdString() << endl;
 }
 
 void Server::listClients() {
@@ -61,6 +61,7 @@ void Server::invalidOption(const QString option) {
 }
 
 void Server::run() {
+    cout << "Server started" << endl;
     while (true) {
         int maxFd = getMaxFd();
         FD_SET(manager->getMasterSocket(), &fds);
@@ -94,11 +95,12 @@ void Server::run() {
 }
 
 int Server::getMaxFd() {
-    int max = 0;
+    int max = manager->getMasterSocket();
     foreach (int fd, clients) {
         if (fd > max) {
             max = fd;
         }
     }
+
     return max;
 }

@@ -1,6 +1,7 @@
 #include <sys/socket.h>
 #include <stdio.h>
 #include <unistd.h>
+#include <iostream>
 
 #include "serversocketmanager.h"
 
@@ -65,7 +66,8 @@ QString ServerSocketManager::readFromSocket(const int socketFd) const {
     char buf[512];
 
     int bytes;
-    while ((bytes = read(socketFd, &buf, sizeof(buf))) != 0) {
+    while ((bytes = read(socketFd, &buf, sizeof(buf))) > 0) {
+        cout << "Read once" << endl;
         QString dataRead = QString::fromLocal8Bit(buf, bytes);
         data.append(dataRead);
     }

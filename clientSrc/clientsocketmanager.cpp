@@ -34,7 +34,7 @@ ClientSocketManager::ClientSocketManager() {
         perror("connect");
         exit(1);
     }
-    cout << "Sucessfully connected to server..." << endl;
+    cout << "Sucessfully connected to server!" << endl;
 }
 
 string ClientSocketManager::readData() {
