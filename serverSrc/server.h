@@ -32,6 +32,7 @@ private:
     fd_set fds;
 
     int getMaxFd();
+    void removeFromClients(const int socket);
 };
 
 #endif // SERVER_H

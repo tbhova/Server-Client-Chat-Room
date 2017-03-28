@@ -36,16 +36,16 @@ public:
         char buf[512];
 
         unsigned int bytesToRead;
-        if ( (bytesToRead = read(socketFd, &bytesToRead, sizeof(bytesToRead))) != sizeof(bytesToRead) ) {
+        if (read(socketFd, &bytesToRead, sizeof(bytesToRead)) != sizeof(bytesToRead) ) {
             close(socketFd);
-            return NULL;
+            return "";
         }
 
         for (unsigned int bytesRead = 0; bytesRead < bytesToRead;) {
-            unsigned int readSize = bytesToRead - bytesRead < sizeof(buf) ? bytesToRead - bytesRead : sizeof(buf);
+            const unsigned int readSize = bytesToRead - bytesRead < sizeof(buf) ? bytesToRead - bytesRead : sizeof(buf);
             if (read(socketFd, &buf, readSize) != readSize) {
                 close(socketFd);
-                return NULL;
+                return "";
             }
             data.append(buf, readSize);
             bytesRead += readSize;

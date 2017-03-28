@@ -1,5 +1,6 @@
 #include <sys/select.h>
 #include <iostream>
+#include <unistd.h>
 
 #include "server.h"
 
@@ -58,9 +59,9 @@ void Server::invalidOption(const QString option) {
 
 void Server::run() {
     cout << "Server started" << endl;
+    FD_SET(manager->getMasterSocket(), &fds);
     while (true) {
         int maxFd = getMaxFd();
-        FD_SET(manager->getMasterSocket(), &fds);
 
         cout << "Waiting on select..." << endl;
         int numberReady = select(maxFd+1, &fds, NULL, NULL, NULL);
@@ -76,27 +77,47 @@ void Server::run() {
 
             // greet the new client
             std::string greeting = "Welcome to the chat " + clientName;
-            manager->writeToSocket(greeting, newSocket);
+            if (!manager->writeToSocket(greeting, newSocket)) {
+                removeFromClients(newSocket);
+            }
         }
 
-        for (int fd = 0; fd < maxFd && numberReady > 0; fd++) {
+        for (int fd = 0; fd <= maxFd && numberReady > 0; fd++) {
             if (FD_ISSET(fd, &fds)) {
                 numberReady--;
                 std::string message = manager->readFromSocket(fd);
                 parser->parseMessage(QString::fromStdString(message));
-                manager->writeToSocket("Received " + message, fd);
+                if (!manager->writeToSocket("Received " + message, fd)) {
+                    removeFromClients(fd);
+                }
             }
+        }
+
+        if (numberReady > 0) {
+            perror("select, too many fds ready");
+            exit(1);
         }
     }
 }
 
 int Server::getMaxFd() {
     int max = manager->getMasterSocket();
-    foreach (int fd, clients) {
+    foreach (const int fd, clients) {
         if (fd > max) {
             max = fd;
         }
     }
 
     return max;
+}
+
+void Server::removeFromClients(const int socket) {
+    close(socket);
+    FD_CLR(socket, &fds);
+    for (QMap<string, int>::iterator it = clients.begin(); it != clients.end(); ++it) {
+        if (it.value() == socket) {
+            clients.remove(it.key());
+            break;
+        }
+    }
 }

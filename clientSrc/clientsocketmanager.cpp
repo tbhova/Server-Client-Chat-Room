@@ -40,7 +40,7 @@ ClientSocketManager::ClientSocketManager() {
 
 string ClientSocketManager::readData() {
     const string data = SocketManager::readData(clientSocketFd);
-    if (data == (string)NULL) {
+    if (data.empty()) {
         perror("read, connection closed");
         exit(1);
     }

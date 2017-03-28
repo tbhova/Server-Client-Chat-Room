@@ -35,13 +35,14 @@ void Client::run() {
             numberReady--;
             string data;
             cin >> data;
+            cout << "Client echo: " << data << endl;
             parseInput(data);
         }
 
         if (FD_ISSET(clientSocket->getSocketFd(), &fds)) {
-            string data = clientSocket->readData();
-#warning add delimiter processing
-            cout << data;
+            numberReady--;
+            const string data = clientSocket->readData();
+            cout << data << endl;
         }
 
         if (numberReady > 0) {
