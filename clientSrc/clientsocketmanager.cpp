@@ -7,6 +7,7 @@
 #include <iostream>
 
 #include "clientsocketmanager.h"
+#include "../serverSrc/socketmanager.hpp"
 
 using namespace std;
 
@@ -38,28 +39,17 @@ ClientSocketManager::ClientSocketManager() {
 }
 
 string ClientSocketManager::readData() {
-    string data = "";
-
-    char buf[512];
-
-    int bytes;
-    while ((bytes = read(clientSocketFd, &buf, sizeof(buf))) > 0) {
-        data.append(buf, bytes);
+    const string data = SocketManager::readData(clientSocketFd);
+    if (data == (string)NULL) {
+        perror("read, connection closed");
+        exit(1);
     }
-
     return data;
 }
 
 void ClientSocketManager::writeData(const string data) {
-    const int size = data.size();
-    char buf[512];
-
-    for (int bytesWritten = 0; bytesWritten < size; bytesWritten += sizeof(buf)) {
-        const int bytesToWrite = sizeof(buf) < size ? sizeof(buf) : size;
-        strcpy(buf, data.substr(bytesWritten, bytesToWrite).c_str());
-        if (write(clientSocketFd, buf, bytesToWrite) != bytesToWrite) {
-            perror("write");
-            exit(1);
-        }
+    if (!SocketManager::writeData(data, clientSocketFd)) {
+        perror("write, socket closed");
+        exit(1);
     }
 }

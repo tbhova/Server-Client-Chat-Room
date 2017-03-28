@@ -16,4 +16,5 @@ SOURCES += \
 HEADERS += \
     messageparser.h \
     server.h \
-    serversocketmanager.h
+    serversocketmanager.h \
+    socketmanager.hpp

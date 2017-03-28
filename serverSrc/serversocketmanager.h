@@ -4,6 +4,7 @@
 #include <QObject>
 #include <QVector>
 #include <netinet/in.h>
+#include <string>
 
 //#include "serversocket.h"
 
@@ -15,8 +16,9 @@ public:
 
     int addSocket();
     int getMasterSocket() const { return socketFileDescriptor; }
-    QString readFromSocket(const int socketFd) const;
-    void writeToSocket(const QString data, const int socketFd) const;
+    std::string readFromSocket(const int socketFd) const;
+    bool writeToSocket(const std::string data, const int socketFd) const;
+    bool writeToSocket(const QString data, const int socketFd) const;
 
 private:
     void monitorSockets();

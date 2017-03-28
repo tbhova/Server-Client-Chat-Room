@@ -4,6 +4,7 @@
 #include <iostream>
 
 #include "serversocketmanager.h"
+#include "socketmanager.hpp"
 
 using namespace std;
 
@@ -61,30 +62,14 @@ int ServerSocketManager::addSocket() {
     return socketFd;
 }
 
-QString ServerSocketManager::readFromSocket(const int socketFd) const {
-    QString data = "";
-    char buf[512];
-
-    int bytes;
-    while ((bytes = read(socketFd, &buf, sizeof(buf))) > 0) {
-        cout << "Read once" << endl;
-        QString dataRead = QString::fromLocal8Bit(buf, bytes);
-        data.append(dataRead);
-    }
-
-    return data;
+string ServerSocketManager::readFromSocket(const int socketFd) const {
+    return SocketManager::readData(socketFd);
 }
 
-void ServerSocketManager::writeToSocket(const QString data, const int socketFd) const {
-    const int size = data.size();
-    char buf[512];
+bool ServerSocketManager::writeToSocket(const string data, const int socketFd) const {
+    return SocketManager::writeData(data, socketFd);
+}
 
-    for (int bytesWritten = 0; bytesWritten < size; bytesWritten += sizeof(buf)) {
-        const int bytesToWrite = sizeof(buf) < size ? sizeof(buf) : size;
-        strcpy(buf, data.mid(bytesWritten, bytesToWrite).toStdString().c_str());
-        if (write(socketFd, buf, bytesToWrite) != bytesToWrite) {
-            perror("write");
-            exit(1);
-        }
-    }
+bool ServerSocketManager::writeToSocket(const QString data, const int socketFd) const {
+    return SocketManager::writeData(data.toStdString(), socketFd);
 }

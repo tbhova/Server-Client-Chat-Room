@@ -23,22 +23,18 @@ Server::~Server() {
     delete manager;
 }
 
-void Server::incomingMessage(const QString message) {
-    parser->parseMessage(message);
-}
-
 void Server::nameChanged(const QString name) {
 #warning handle names with spaces as error?
     cout << name.toStdString() << endl;
 }
 
 void Server::listClients() {
-    QString message = "Clients: ";
-    for (QMap<QString, int>::const_iterator it = clients.begin(); it != clients.end(); ++it) {
+    std::string message = "Clients: ";
+    for (QMap<string, int>::const_iterator it = clients.begin(); it != clients.end(); ++it) {
         message += it.key();
         message += " ,";
     }
-    message = message.left(message.size() - 2);
+    message = message.substr(0, message.size() - 2);
     //TODO socket write message
 }
 
@@ -47,7 +43,7 @@ void Server::sendMessage(const QString client, const QString message) {
 }
 
 void Server::shutDownAll(const QString password) {
-    if (password == shutDownPassword) {
+    if (password.toStdString() == shutDownPassword) {
         //TODO broadcast shutdown password
     }
 }
@@ -74,20 +70,20 @@ void Server::run() {
             numberReady--;
             // accept a new client connection
             int newSocket = manager->addSocket();
-            QString clientName = manager->readFromSocket(newSocket);
+            string clientName = manager->readFromSocket(newSocket);
             clients.insert(clientName, newSocket);
             FD_SET(newSocket, &fds);
 
             // greet the new client
-            QString greeting = "Welcome to the chat " + clientName;
+            std::string greeting = "Welcome to the chat " + clientName;
             manager->writeToSocket(greeting, newSocket);
         }
 
         for (int fd = 0; fd < maxFd && numberReady > 0; fd++) {
             if (FD_ISSET(fd, &fds)) {
                 numberReady--;
-                QString message = manager->readFromSocket(fd);
-                parser->parseMessage(message);
+                std::string message = manager->readFromSocket(fd);
+                parser->parseMessage(QString::fromStdString(message));
                 manager->writeToSocket("Received " + message, fd);
             }
         }

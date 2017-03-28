@@ -1,6 +1,7 @@
 #ifndef SERVER_H
 #define SERVER_H
 
+#include <string>
 #include <QObject>
 #include <QMap>
 
@@ -16,8 +17,6 @@ public:
     void run();
 
 private slots:
-    void incomingMessage(const QString message);
-
     void nameChanged(const QString name);
     void listClients();
     void sendMessage(const QString client, const QString message);
@@ -27,8 +26,8 @@ private slots:
 
 private:
     MessageParser* parser;
-    QMap<QString, int> clients;
-    const QString shutDownPassword = "topSecret";
+    QMap<std::string, int> clients = QMap<std::string, int>();
+    const std::string shutDownPassword = "topSecret";
     ServerSocketManager* manager;
     fd_set fds;
 
