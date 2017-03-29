@@ -7,7 +7,7 @@ class SocketManager {
 private:
     SocketManager() {}
 public:
-    static bool writeData(const std::string data, const int socketFd) {
+    static bool writeData(const std::string &data, const int socketFd) {
         const unsigned int size = data.size();
 
         if (write(socketFd, &size, sizeof(size)) != sizeof(size)) {
@@ -18,7 +18,7 @@ public:
 
         char buf[512];
 
-        for (int bytesWritten = 0; bytesWritten < size; bytesWritten += sizeof(buf)) {
+        for (unsigned int bytesWritten = 0; bytesWritten < size; bytesWritten += sizeof(buf)) {
             const int bytesToWrite = sizeof(buf) < size ? sizeof(buf) : size;
             strcpy(buf, data.substr(bytesWritten, bytesToWrite).c_str());
             if (write(socketFd, buf, bytesToWrite) != bytesToWrite) {

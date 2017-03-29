@@ -11,10 +11,10 @@ public:
     void run();
 
 private:
-    ClientSocketManager* clientSocket;
+    ClientSocketManager clientSocket;
 
-    void parseClientInput(const std::string input);
-    void parseServerOutput(const std::string output);
+    void parseClientInput(const std::string &input);
+    void parseServerOutput(const std::string &output);
 };
 
 #endif // CLIENT_H

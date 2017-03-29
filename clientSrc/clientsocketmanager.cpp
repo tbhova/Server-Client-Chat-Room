@@ -47,7 +47,7 @@ string ClientSocketManager::readData() {
     return data;
 }
 
-void ClientSocketManager::writeData(const string data) {
+void ClientSocketManager::writeData(const string &data) {
     if (!SocketManager::writeData(data, clientSocketFd)) {
         perror("write, socket closed");
         exit(1);

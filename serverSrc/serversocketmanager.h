@@ -14,11 +14,11 @@ public:
 
     virtual ~ServerSocketManager();
 
-    int addSocket();
+    int acceptNewSocket();
     int getMasterSocket() const { return socketFileDescriptor; }
-    std::string readFromSocket(const int socketFd) const;
-    bool writeToSocket(const std::string data, const int socketFd) const;
-    bool writeToSocket(const QString data, const int socketFd) const;
+    static std::string readFromSocket(const int socketFd);
+    static bool writeToSocket(const std::string &data, const int socketFd);
+    static bool writeToSocket(const QString &data, const int socketFd);
 
 private:
     void monitorSockets();

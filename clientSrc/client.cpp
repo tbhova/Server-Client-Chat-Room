@@ -9,11 +9,11 @@
 using namespace std;
 
 Client::Client() {
-    clientSocket = new ClientSocketManager();
+
 }
 
 Client::~Client() {
-    delete clientSocket;
+
 }
 
 void Client::run() {
@@ -24,12 +24,12 @@ void Client::run() {
        perror("cuserid");
        exit(1);
     }
-    clientSocket->writeData(string("/name ") + username);
+    clientSocket.writeData(string("/name ") + username);
     while (true) {
         FD_ZERO (&fds);
         FD_SET(0, &fds); // stdin
-        FD_SET(clientSocket->getSocketFd(), &fds);
-        int numberReady = select(clientSocket->getSocketFd() + 1, &fds, NULL, NULL, NULL);
+        FD_SET(clientSocket.getSocketFd(), &fds);
+        int numberReady = select(clientSocket.getSocketFd() + 1, &fds, NULL, NULL, NULL);
 
         if (FD_ISSET(0, &fds)) {
             numberReady--;
@@ -38,10 +38,10 @@ void Client::run() {
             parseClientInput(data);
         }
 
-        if (FD_ISSET(clientSocket->getSocketFd(), &fds)) {
+        if (FD_ISSET(clientSocket.getSocketFd(), &fds)) {
             numberReady--;
-            const string data = clientSocket->readData();
-            cout << data << endl;
+            const string message = clientSocket.readData();
+            parseServerOutput(message);
         }
 
         if (numberReady > 0) {
@@ -51,19 +51,20 @@ void Client::run() {
     }
 }
 
-void Client::parseClientInput(const string input) {
+void Client::parseClientInput(const string &input) {
     if (input == "/quit") {
         exit(0);
     } else if (input.empty()) {
         return;
     }
-    clientSocket->writeData(input);
+    clientSocket.writeData(input);
 }
 
-void Client::parseServerOutput(const string output) {
+void Client::parseServerOutput(const string &output) {
     if (output == "/shutdown") {
         cout << "Shutting down..." << endl;
-        close(clientSocket->getSocketFd());
+        close(clientSocket.getSocketFd());
         exit(0);
     }
+    cout << output << endl;
 }

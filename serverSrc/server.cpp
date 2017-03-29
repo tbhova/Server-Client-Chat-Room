@@ -1,6 +1,7 @@
 #include <sys/select.h>
 #include <iostream>
 #include <unistd.h>
+#include <QRegularExpression>
 
 #include "server.h"
 
@@ -23,9 +24,21 @@ Server::~Server() {
     delete manager;
 }
 
-void Server::nameChanged(const string name, const int client) {
-#warning handle names with spaces as error?
-    cout << name << endl;
+void Server::nameChanged(const string &name, const int client) {
+    const QString trimmedName = QString::fromStdString(name).trimmed();
+    if (trimmedName.indexOf(QRegularExpression("\\s"), 0) >= 0) {
+        writeToClient("Error changing name to \"" + trimmedName.toStdString() + "\" because it contains a whitespace character", client);
+        return;
+    }
+
+    foreach (ClientSocket clientSocket, clients) {
+        if (clientSocket.socketFd == client) {
+            clientSocket.name = trimmedName.toStdString();
+            writeToClient("Updated name to " + trimmedName.toStdString(), client);
+            return;
+        }
+    }
+    writeToClient("Error updating name", client);
 }
 
 void Server::listClients(const int client) {
@@ -37,25 +50,49 @@ void Server::listClients(const int client) {
 
     message = message.substr(0, message.size() - 2);
 
-    //TODO socket write message
+    writeToClient(message, client);
 }
 
-void Server::sendMessage(const string recipient, const string message, const int client) {
+void Server::sendMessage(const string &recipient, const string &message, const int client) {
+    const int recipientSocket = findClientByName(recipient);
+    if (recipientSocket < 0) {
+        writeToClient("Could not find user " + recipient, client);
+        return;
+    }
 
+    const string clientName = findClientBySocket(client);
+    if (clientName.empty()) {
+        cout << "Send private message: Could not find client with socket fd " << client << endl;
+    }
+
+    writeToClient(clientName + " " + message, recipientSocket);
 }
 
-void Server::shutDownAll(const string password) {
+void Server::shutDownAll(const string &password, const int client) {
     if (password == shutDownPassword) {
-        broadcastMessage("/shutdown");
+        writeToAll("/shutdown");
+    } else {
+        writeToClient("Invalid password", client);
     }
 }
 
-void Server::broadcastMessage(const string message) {
-
+void Server::broadcastMessage(const string &message, const int client) {
+    string writeMessage = "";
+    foreach (ClientSocket clientSocket, clients) {
+        if (clientSocket.socketFd == client) {
+            writeMessage += clientSocket.name + ": ";
+            break;
+        }
+    }
+    if (writeMessage.empty()) {
+        cout << "Client with socketFd " << client << " not found" << endl;
+    }
+    writeMessage += message;
+    writeToAll(writeMessage);
 }
 
-void Server::invalidOption(const string option, const int client) {
-
+void Server::invalidOption(const string &option, const int client) {
+    writeToClient("Invalid option: \"" + option + "\"", client);
 }
 
 void Server::run() {
@@ -76,7 +113,7 @@ void Server::run() {
         if (numberReady > 0 && FD_ISSET(manager->getMasterSocket(), &fds)) {
             numberReady--;
             // accept a new client connection
-            int newSocket = manager->addSocket();
+            int newSocket = manager->acceptNewSocket();
             string clientName = manager->readFromSocket(newSocket);
             clients.append(ClientSocket(clientName, newSocket));
 
@@ -125,4 +162,39 @@ void Server::removeFromClients(const int socket) {
             break;
         }
     }
+}
+
+void Server::writeToClient(const string &message, const ClientSocket &client) {
+    writeToClient(message, client.socketFd);
+}
+
+void Server::writeToClient(const string &message, const int client) {
+    if (!manager->writeToSocket(message, client)) {
+        close(client);
+        removeFromClients(client);
+    }
+}
+
+void Server::writeToAll(const string &message) {
+    foreach (ClientSocket client, clients) {
+        writeToClient(message, client.socketFd);
+    }
+}
+
+string Server::findClientBySocket(const int socket) const {
+    foreach (ClientSocket client, clients) {
+        if (client.socketFd == socket) {
+            return client.name;
+        }
+    }
+    return "";
+}
+
+int Server::findClientByName(const string &name) const {
+    foreach (ClientSocket client, clients) {
+        if (client.name == name) {
+            return client.socketFd;
+        }
+    }
+    return -1;
 }

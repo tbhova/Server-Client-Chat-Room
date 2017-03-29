@@ -11,7 +11,7 @@ public:
     int getSocketFd() const { return clientSocketFd; }
 
     std::string readData();
-    void writeData(const std::string data);
+    void writeData(const std::string &data);
 
 private:
     int clientSocketFd = 0;

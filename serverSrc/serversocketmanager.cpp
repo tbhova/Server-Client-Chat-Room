@@ -51,7 +51,7 @@ ServerSocketManager::~ServerSocketManager() {
 
 }
 
-int ServerSocketManager::addSocket() {
+int ServerSocketManager::acceptNewSocket() {
     int addressLength = sizeof(serverAddress);
     int socketFd = accept(socketFileDescriptor, (sockaddr*)(&serverAddress), (socklen_t*)(&addressLength));
     if (socketFd < 0) {
@@ -62,14 +62,14 @@ int ServerSocketManager::addSocket() {
     return socketFd;
 }
 
-string ServerSocketManager::readFromSocket(const int socketFd) const {
+string ServerSocketManager::readFromSocket(const int socketFd) {
     return SocketManager::readData(socketFd);
 }
 
-bool ServerSocketManager::writeToSocket(const string data, const int socketFd) const {
+bool ServerSocketManager::writeToSocket(const string &data, const int socketFd) {
     return SocketManager::writeData(data, socketFd);
 }
 
-bool ServerSocketManager::writeToSocket(const QString data, const int socketFd) const {
+bool ServerSocketManager::writeToSocket(const QString &data, const int socketFd) {
     return SocketManager::writeData(data.toStdString(), socketFd);
 }
