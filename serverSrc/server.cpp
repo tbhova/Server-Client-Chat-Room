@@ -9,7 +9,6 @@ using namespace std;
 Server::Server() {
     parser = new MessageParser();
     manager = new ServerSocketManager();
-    FD_ZERO(&fds);
 
     connect(parser, &MessageParser::nameChanged, this, &Server::nameChanged);
     connect(parser, &MessageParser::listClients, this, &Server::listClients);
@@ -59,8 +58,13 @@ void Server::invalidOption(const QString option) {
 
 void Server::run() {
     cout << "Server started" << endl;
-    FD_SET(manager->getMasterSocket(), &fds);
     while (true) {
+        FD_ZERO(&fds);
+        FD_SET(manager->getMasterSocket(), &fds);
+        foreach (int socket, clients) {
+            FD_SET(socket, &fds);
+        }
+
         int maxFd = getMaxFd();
 
         cout << "Waiting on select..." << endl;
@@ -73,7 +77,6 @@ void Server::run() {
             int newSocket = manager->addSocket();
             string clientName = manager->readFromSocket(newSocket);
             clients.insert(clientName, newSocket);
-            FD_SET(newSocket, &fds);
 
             // greet the new client
             std::string greeting = "Welcome to the chat " + clientName;

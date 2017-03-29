@@ -18,9 +18,6 @@ Client::~Client() {
 
 void Client::run() {
     fd_set fds;
-    FD_ZERO (&fds);
-    FD_SET(0, &fds); //STD in
-    FD_SET(clientSocket->getSocketFd(), &fds);
 
     char username[L_cuserid];
     if (cuserid(username) == NULL) {
@@ -29,6 +26,9 @@ void Client::run() {
     }
     clientSocket->writeData(string("/name ") + username);
     while (true) {
+        FD_ZERO (&fds);
+        FD_SET(0, &fds); //STD in
+        FD_SET(clientSocket->getSocketFd(), &fds);
         int numberReady = select(clientSocket->getSocketFd() + 1, &fds, NULL, NULL, NULL);
 
         if (FD_ISSET(0, &fds)) {
