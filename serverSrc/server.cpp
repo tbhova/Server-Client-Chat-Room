@@ -45,7 +45,7 @@ void Server::listClients(const int client) {
     std::string message = "Clients: ";
     foreach (ClientSocket client, clients) {
         message += client.name;
-        message += " ,";
+        message += ", ";
     }
 
     message = message.substr(0, message.size() - 2);
@@ -130,6 +130,11 @@ void Server::run() {
             if (FD_ISSET(fd, &fds)) {
                 numberReady--;
                 std::string message = manager->readFromSocket(fd);
+                if (message.empty()) {
+                    close(fd);
+                    removeFromClients(fd);
+                    continue;
+                }
                 parser->parseMessage(QString::fromStdString(message), fd);
             }
         }
