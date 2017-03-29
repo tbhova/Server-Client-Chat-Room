@@ -23,36 +23,38 @@ Server::~Server() {
     delete manager;
 }
 
-void Server::nameChanged(const QString name) {
+void Server::nameChanged(const string name) {
 #warning handle names with spaces as error?
-    cout << name.toStdString() << endl;
+    cout << name << endl;
 }
 
 void Server::listClients() {
     std::string message = "Clients: ";
-    for (QMap<string, int>::const_iterator it = clients.begin(); it != clients.end(); ++it) {
-        message += it.key();
+    foreach (ClientSocket client, clients) {
+        message += client.name;
         message += " ,";
     }
+
     message = message.substr(0, message.size() - 2);
+
     //TODO socket write message
 }
 
-void Server::sendMessage(const QString client, const QString message) {
+void Server::sendMessage(const string client, const string message) {
 
 }
 
-void Server::shutDownAll(const QString password) {
-    if (password.toStdString() == shutDownPassword) {
-        //TODO broadcast shutdown password
+void Server::shutDownAll(const string password) {
+    if (password == shutDownPassword) {
+        broadcastMessage("/shutdown");
     }
 }
 
-void Server::broadcastMessage(const QString message) {
+void Server::broadcastMessage(const string message) {
 
 }
 
-void Server::invalidOption(const QString option) {
+void Server::invalidOption(const string option) {
 
 }
 
@@ -61,8 +63,8 @@ void Server::run() {
     while (true) {
         FD_ZERO(&fds);
         FD_SET(manager->getMasterSocket(), &fds);
-        foreach (int socket, clients) {
-            FD_SET(socket, &fds);
+        foreach (const ClientSocket client, clients) {
+            FD_SET(client.socketFd, &fds);
         }
 
         int maxFd = getMaxFd();
@@ -76,7 +78,7 @@ void Server::run() {
             // accept a new client connection
             int newSocket = manager->addSocket();
             string clientName = manager->readFromSocket(newSocket);
-            clients.insert(clientName, newSocket);
+            clients.append(ClientSocket(clientName, newSocket));
 
             // greet the new client
             std::string greeting = "Welcome to the chat " + clientName;
@@ -105,9 +107,9 @@ void Server::run() {
 
 int Server::getMaxFd() {
     int max = manager->getMasterSocket();
-    foreach (const int fd, clients) {
-        if (fd > max) {
-            max = fd;
+    foreach (const ClientSocket client, clients) {
+        if (client.socketFd > max) {
+            max = client.socketFd;
         }
     }
 
@@ -117,9 +119,9 @@ int Server::getMaxFd() {
 void Server::removeFromClients(const int socket) {
     close(socket);
     FD_CLR(socket, &fds);
-    for (QMap<string, int>::iterator it = clients.begin(); it != clients.end(); ++it) {
-        if (it.value() == socket) {
-            clients.remove(it.key());
+    for (int i = 0; i < clients.size(); i++) {
+        if (clients.at(i).socketFd == socket) {
+            clients.removeAt(i);
             break;
         }
     }

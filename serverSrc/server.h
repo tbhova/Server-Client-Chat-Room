@@ -3,10 +3,11 @@
 
 #include <string>
 #include <QObject>
-#include <QMap>
+#include <QList>
 
 #include "messageparser.h"
 #include "serversocketmanager.h"
+#include "clientsocket.h"
 
 class Server : public QObject {
     Q_OBJECT
@@ -17,16 +18,16 @@ public:
     void run();
 
 private slots:
-    void nameChanged(const QString name);
+    void nameChanged(const std::string name);
     void listClients();
-    void sendMessage(const QString client, const QString message);
-    void shutDownAll(const QString password);
-    void broadcastMessage(const QString message);
-    void invalidOption(const QString option);
+    void sendMessage(const std::string client, const std::string message);
+    void shutDownAll(const std::string password);
+    void broadcastMessage(const std::string message);
+    void invalidOption(const std::string option);
 
 private:
     MessageParser* parser;
-    QMap<std::string, int> clients = QMap<std::string, int>();
+    QList<ClientSocket> clients = QList<ClientSocket>();
     const std::string shutDownPassword = "topSecret";
     ServerSocketManager* manager;
     fd_set fds;

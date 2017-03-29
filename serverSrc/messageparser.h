@@ -10,12 +10,12 @@ public:
     MessageParser();
     void parseMessage(const QString message);
 signals:
-    void nameChanged(const QString name);
+    void nameChanged(const std::string name);
     void listClients();
-    void sendMessage(const QString client, const QString message);
-    void shutDownAll(const QString password);
-    void broadcastMessage(const QString message);
-    void invalidOption(const QString option);
+    void sendMessage(const std::string client, const std::string message);
+    void shutDownAll(const std::string password);
+    void broadcastMessage(const std::string message);
+    void invalidOption(const std::string option);
 
 private:
     QString getOption(const QString message) const;

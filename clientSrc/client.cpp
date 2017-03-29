@@ -27,16 +27,15 @@ void Client::run() {
     clientSocket->writeData(string("/name ") + username);
     while (true) {
         FD_ZERO (&fds);
-        FD_SET(0, &fds); //STD in
+        FD_SET(0, &fds); // stdin
         FD_SET(clientSocket->getSocketFd(), &fds);
         int numberReady = select(clientSocket->getSocketFd() + 1, &fds, NULL, NULL, NULL);
 
         if (FD_ISSET(0, &fds)) {
             numberReady--;
             string data;
-            cin >> data;
-            cout << "Client echo: " << data << endl;
-            parseInput(data);
+            getline(cin, data);
+            parseClientInput(data);
         }
 
         if (FD_ISSET(clientSocket->getSocketFd(), &fds)) {
@@ -52,9 +51,19 @@ void Client::run() {
     }
 }
 
-void Client::parseInput(string input) {
+void Client::parseClientInput(const string input) {
     if (input == "/quit") {
         exit(0);
+    } else if (input.empty()) {
+        return;
     }
     clientSocket->writeData(input);
+}
+
+void Client::parseServerOutput(const string output) {
+    if (output == "/shutdown") {
+        cout << "Shutting down..." << endl;
+        close(clientSocket->getSocketFd());
+        exit(0);
+    }
 }

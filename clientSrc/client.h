@@ -13,7 +13,8 @@ public:
 private:
     ClientSocketManager* clientSocket;
 
-    void parseInput(std::string input);
+    void parseClientInput(const std::string input);
+    void parseServerOutput(const std::string output);
 };
 
 #endif // CLIENT_H

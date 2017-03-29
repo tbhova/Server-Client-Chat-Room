@@ -17,4 +17,5 @@ HEADERS += \
     messageparser.h \
     server.h \
     serversocketmanager.h \
-    socketmanager.hpp
+    socketmanager.hpp \
+    clientsocket.h
