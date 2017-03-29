@@ -41,8 +41,8 @@ ClientSocketManager::ClientSocketManager() {
 string ClientSocketManager::readData() {
     const string data = SocketManager::readData(clientSocketFd);
     if (data.empty()) {
-        perror("read, connection closed");
-        exit(1);
+        cout << "Server has disconnected. Shutting down..." << endl;
+        exit(0);
     }
     return data;
 }
