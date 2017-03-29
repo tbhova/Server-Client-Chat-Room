@@ -24,7 +24,7 @@ void Client::run() {
        perror("cuserid");
        exit(1);
     }
-    clientSocket.writeData(string("/name ") + username);
+    clientSocket.writeData(username);
     while (true) {
         FD_ZERO (&fds);
         FD_SET(0, &fds); // stdin

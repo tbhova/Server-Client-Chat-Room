@@ -31,9 +31,9 @@ void Server::nameChanged(const string &name, const int client) {
         return;
     }
 
-    foreach (ClientSocket clientSocket, clients) {
-        if (clientSocket.socketFd == client) {
-            clientSocket.name = trimmedName.toStdString();
+    for (int i = 0; i < clients.size(); i++) {
+        if (clients[i].socketFd == client) {
+            clients[i].name = trimmedName.toStdString();
             writeToClient("Updated name to " + trimmedName.toStdString(), client);
             return;
         }
@@ -65,12 +65,14 @@ void Server::sendMessage(const string &recipient, const string &message, const i
         cout << "Send private message: Could not find client with socket fd " << client << endl;
     }
 
-    writeToClient(clientName + " " + message, recipientSocket);
+    writeToClient("Private message from user: " + clientName + ": " + message, recipientSocket);
 }
 
 void Server::shutDownAll(const string &password, const int client) {
     if (password == shutDownPassword) {
         writeToAll("/shutdown");
+        cout << "Shutting down..." << endl;
+        exit(0);
     } else {
         writeToClient("Invalid password", client);
     }
@@ -129,9 +131,6 @@ void Server::run() {
                 numberReady--;
                 std::string message = manager->readFromSocket(fd);
                 parser->parseMessage(QString::fromStdString(message), fd);
-                if (!manager->writeToSocket("Received " + message, fd)) {
-                    removeFromClients(fd);
-                }
             }
         }
 
