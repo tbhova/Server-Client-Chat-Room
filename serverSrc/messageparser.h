@@ -2,20 +2,21 @@
 #define MESSAGEPARSER_H
 
 #include <QObject>
+#include <clientsocket.h>
 
 class MessageParser : public QObject {
     Q_OBJECT
 
 public:
     MessageParser();
-    void parseMessage(const QString message);
+    void parseMessage(const QString message, const int client);
 signals:
-    void nameChanged(const std::string name);
-    void listClients();
-    void sendMessage(const std::string client, const std::string message);
+    void nameChanged(const std::string name, const int client);
+    void listClients(const int client);
+    void sendMessage(const std::string recipient, const std::string message, const int client);
     void shutDownAll(const std::string password);
     void broadcastMessage(const std::string message);
-    void invalidOption(const std::string option);
+    void invalidOption(const std::string option, const int client);
 
 private:
     QString getOption(const QString message) const;

@@ -65,13 +65,13 @@ public:
 };
 
 TEST_F(MessageParserTest, TestEmptyAndNull) {
-    parser->parseMessage("");
-    parser->parseMessage(NULL);
+    parser->parseMessage("", 21);
+    parser->parseMessage(NULL, 41);
 }
 
 TEST_F(MessageParserTest, TestWho) {
     // Code that triggers signal
-    parser->parseMessage("/who");
+    parser->parseMessage("/who", 22);
 
     QSignalSpy* spy = getSpy("whoSpy");
     QList<QSignalSpy*> spies = getOtherSpies("whoSpy");
@@ -81,7 +81,7 @@ TEST_F(MessageParserTest, TestWho) {
 }
 
 TEST_F(MessageParserTest, TestNameChange) {
-    parser->parseMessage("/name John Doe");
+    parser->parseMessage("/name John Doe", 3);
 
     QSignalSpy* spy = getSpy("nameSpy");
     QList<QSignalSpy*> spies = getOtherSpies("nameSpy");
@@ -94,7 +94,7 @@ TEST_F(MessageParserTest, TestNameChange) {
 }
 
 TEST_F(MessageParserTest, TestShutDownPassword) {
-    parser->parseMessage("/shutdown password with spaces");
+    parser->parseMessage("/shutdown password with spaces", 4);
 
     QSignalSpy* spy = getSpy("shutDownSpy");
     QList<QSignalSpy*> spies = getOtherSpies("shutDownSpy");
@@ -107,7 +107,7 @@ TEST_F(MessageParserTest, TestShutDownPassword) {
 
 TEST_F(MessageParserTest, TestBroadcast) {
     QString message = "This is a public service announcement";
-    parser->parseMessage(message);
+    parser->parseMessage(message, 6);
 
     QSignalSpy* spy = getSpy("broadcastSpy");
     QList<QSignalSpy*> spies = getOtherSpies("broadcastSpy");
@@ -119,7 +119,7 @@ TEST_F(MessageParserTest, TestBroadcast) {
 }
 
 TEST_F(MessageParserTest, TestSendMessage) {
-    parser->parseMessage("/msg John For your eyes only");
+    parser->parseMessage("/msg John For your eyes only", 10);
 
     QSignalSpy* spy = getSpy("sendMessageSpy");
     QList<QSignalSpy*> spies = getOtherSpies("sendMessageSpy");
@@ -134,7 +134,7 @@ TEST_F(MessageParserTest, TestSendMessage) {
 }
 
 TEST_F(MessageParserTest, TestInvalidOption) {
-    parser->parseMessage("/invalid some message");
+    parser->parseMessage("/invalid some message", 49);
 
     QSignalSpy* spy = getSpy("invalidSpy");
     QList<QSignalSpy*> spies = getOtherSpies("invalidSpy");
@@ -146,7 +146,7 @@ TEST_F(MessageParserTest, TestInvalidOption) {
 }
 
 TEST_F(MessageParserTest, TestInvalidNoOption) {
-    parser->parseMessage("/");
+    parser->parseMessage("/", 92);
 
     QSignalSpy* spy = getSpy("invalidSpy");
     QList<QSignalSpy*> spies = getOtherSpies("invalidSpy");

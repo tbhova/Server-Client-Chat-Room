@@ -6,7 +6,7 @@ MessageParser::MessageParser() {
 
 }
 
-void MessageParser::parseMessage(const QString message) {
+void MessageParser::parseMessage(const QString message, const int client) {
     if (message == NULL || message.isEmpty()) { return; }
 
     const bool hasSlash = message.at(0) == QChar('/');
@@ -20,22 +20,22 @@ void MessageParser::parseMessage(const QString message) {
     if (option == "name") {
         const QString name = getArguments(message);
 #warning maybe need to check for spaces in the name? Or handle in receiving slot
-        emit nameChanged(name.toStdString());
+        emit nameChanged(name.toStdString(), client);
         return;
     } else if (option == "who") {
-        emit listClients();
+        emit listClients(client);
         return;
     } else if (option == "msg") {
         const QString recipient = getFirstArgument(message),
                 privateMessage = getRemainingArguments(message);
-        emit sendMessage(recipient.toStdString(), privateMessage.toStdString());
+        emit sendMessage(recipient.toStdString(), privateMessage.toStdString(), client);
         return;
     } else if (option == "shutdown") {
         const QString password = getArguments(message);
         emit shutDownAll(password.toStdString());
         return;
     } else {
-        emit invalidOption("/" + option.toStdString());
+        emit invalidOption("/" + option.toStdString(), client);
         return;
     }
 }

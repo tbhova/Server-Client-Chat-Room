@@ -23,12 +23,12 @@ Server::~Server() {
     delete manager;
 }
 
-void Server::nameChanged(const string name) {
+void Server::nameChanged(const string name, const int client) {
 #warning handle names with spaces as error?
     cout << name << endl;
 }
 
-void Server::listClients() {
+void Server::listClients(const int client) {
     std::string message = "Clients: ";
     foreach (ClientSocket client, clients) {
         message += client.name;
@@ -40,7 +40,7 @@ void Server::listClients() {
     //TODO socket write message
 }
 
-void Server::sendMessage(const string client, const string message) {
+void Server::sendMessage(const string recipient, const string message, const int client) {
 
 }
 
@@ -54,7 +54,7 @@ void Server::broadcastMessage(const string message) {
 
 }
 
-void Server::invalidOption(const string option) {
+void Server::invalidOption(const string option, const int client) {
 
 }
 
@@ -91,7 +91,7 @@ void Server::run() {
             if (FD_ISSET(fd, &fds)) {
                 numberReady--;
                 std::string message = manager->readFromSocket(fd);
-                parser->parseMessage(QString::fromStdString(message));
+                parser->parseMessage(QString::fromStdString(message), fd);
                 if (!manager->writeToSocket("Received " + message, fd)) {
                     removeFromClients(fd);
                 }
