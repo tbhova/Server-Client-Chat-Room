@@ -113,9 +113,7 @@ void Server::run() {
 
         int maxFd = getMaxFd();
 
-        cout << "Waiting on select..." << endl;
         int numberReady = select(maxFd+1, &fds, NULL, NULL, NULL);
-        cout << "Some select even occurred..." << endl;
 
         if (numberReady > 0 && FD_ISSET(manager->getMasterSocket(), &fds)) {
             numberReady--;
