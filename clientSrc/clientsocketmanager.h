@@ -6,7 +6,7 @@
 
 class ClientSocketManager {
 public:
-    ClientSocketManager();
+    explicit ClientSocketManager(const std::string &serverIp);
 
     int getSocketFd() const { return clientSocketFd; }
 

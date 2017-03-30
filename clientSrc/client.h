@@ -11,7 +11,7 @@ public:
     void run();
 
 private:
-    ClientSocketManager clientSocket;
+    ClientSocketManager* clientSocket;
 
     void parseClientInput(const std::string &input);
     void parseServerOutput(const std::string &output);

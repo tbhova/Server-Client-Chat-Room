@@ -11,7 +11,7 @@
 
 using namespace std;
 
-ClientSocketManager::ClientSocketManager() {
+ClientSocketManager::ClientSocketManager(const string &serverIp) {
     // Step 1. create the socket
     clientSocketFd = socket(AF_INET, SOCK_STREAM, 0);
     if (clientSocketFd < 0) {
@@ -27,7 +27,7 @@ ClientSocketManager::ClientSocketManager() {
     // port 6513
     serverAddress.sin_port = htons(6513);
     // localhost
-    serverAddress.sin_addr.s_addr = inet_addr("127.0.0.1");
+    serverAddress.sin_addr.s_addr = inet_addr(serverIp.c_str());
 
     // Step 3. Connect to server
     cout << "Connecting to server..." << endl;
