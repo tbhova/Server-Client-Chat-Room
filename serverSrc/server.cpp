@@ -31,6 +31,11 @@ void Server::nameChanged(const string &name, const int client) {
         return;
     }
 
+    if (findClientByName(trimmedName.toStdString()) >= 0) {
+        writeToClient("Cannot change name to \"" + trimmedName.toStdString() + "\" because it is already taken", client);
+        return;
+    }
+
     for (int i = 0; i < clients.size(); i++) {
         if (clients[i].socketFd == client) {
             clients[i].name = trimmedName.toStdString();
@@ -117,13 +122,23 @@ void Server::run() {
             // accept a new client connection
             int newSocket = manager->acceptNewSocket();
             string clientName = manager->readFromSocket(newSocket);
+
+            // check for duplicate username
+            if (findClientByName(clientName) >= 0) {
+                const string oldClientName = clientName;
+                for (int i = 2; ; i++) {
+                    if (findClientByName(clientName + to_string(i)) < 0) {
+                        clientName += to_string(i);
+                        break;
+                    }
+                }
+                writeToClient("The user name " + oldClientName + " was already taken. Your username will be " + clientName, newSocket);
+            }
+
             clients.append(ClientSocket(clientName, newSocket));
 
             // greet the new client
-            std::string greeting = "Welcome to the chat " + clientName;
-            if (!manager->writeToSocket(greeting, newSocket)) {
-                removeFromClients(newSocket);
-            }
+            writeToClient("Welcome to the chat " + clientName, newSocket);
         }
 
         for (int fd = 0; fd <= maxFd && numberReady > 0; fd++) {
