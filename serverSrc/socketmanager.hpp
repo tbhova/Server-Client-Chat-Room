@@ -8,7 +8,7 @@ private:
     SocketManager() {}
 public:
     static bool writeData(const std::string &data, const int socketFd) {
-        const unsigned int size = data.size();
+        const unsigned int size = data.length();
 
         if (write(socketFd, &size, sizeof(size)) != sizeof(size)) {
             perror("write, socket closed");
@@ -19,7 +19,7 @@ public:
         char buf[512];
 
         for (unsigned int bytesWritten = 0; bytesWritten < size; bytesWritten += sizeof(buf)) {
-            const int bytesToWrite = sizeof(buf) < size ? sizeof(buf) : size;
+            const int bytesToWrite = sizeof(buf) < size - bytesWritten ? sizeof(buf) : size - bytesWritten;
             strcpy(buf, data.substr(bytesWritten, bytesToWrite).c_str());
             if (write(socketFd, buf, bytesToWrite) != bytesToWrite) {
                 perror("write, socket closed");
@@ -41,14 +41,13 @@ public:
             return "";
         }
 
-        for (unsigned int bytesRead = 0; bytesRead < bytesToRead;) {
+        for (unsigned int bytesRead = 0; bytesRead < bytesToRead; bytesRead += sizeof(buf)) {
             const unsigned int readSize = bytesToRead - bytesRead < sizeof(buf) ? bytesToRead - bytesRead : sizeof(buf);
             if (read(socketFd, &buf, readSize) != readSize) {
                 close(socketFd);
                 return "";
             }
             data.append(buf, readSize);
-            bytesRead += readSize;
         }
 
         return data;
