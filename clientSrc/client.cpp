@@ -22,12 +22,6 @@ Client::~Client() {
 void Client::run() {
     fd_set fds;
 
-    char username[L_cuserid];
-    if (cuserid(username) == NULL) {
-       perror("cuserid");
-       exit(1);
-    }
-    clientSocket->writeData(username);
     while (true) {
         FD_ZERO (&fds);
         FD_SET(0, &fds); // stdin
@@ -38,13 +32,13 @@ void Client::run() {
             numberReady--;
             string data;
             getline(cin, data);
-            parseClientInput(data);
+            clientSocket->writeData(data);
         }
 
         if (FD_ISSET(clientSocket->getSocketFd(), &fds)) {
             numberReady--;
             const string message = clientSocket->readData();
-            parseServerOutput(message);
+            cout << message << endl;
         }
 
         if (numberReady > 0) {
@@ -52,22 +46,4 @@ void Client::run() {
             exit(1);
         }
     }
-}
-
-void Client::parseClientInput(const string &input) {
-    if (input == "/quit") {
-        exit(0);
-    } else if (input.empty()) {
-        return;
-    }
-    clientSocket->writeData(input);
-}
-
-void Client::parseServerOutput(const string &output) {
-    if (output == "/shutdown") {
-        cout << "Shutting down..." << endl;
-        close(clientSocket->getSocketFd());
-        exit(0);
-    }
-    cout << output << endl;
 }
