@@ -1,6 +1,7 @@
 #include <sys/select.h>
 #include <iostream>
 #include <unistd.h>
+#include <QRegularExpression>
 #include <sstream>
 
 #include "server.h"
@@ -97,7 +98,18 @@ void Server::writeToAll(const string &message) {
 string Server::parseMessage(const string &message) {
     unsigned int vowels= 0, consonants = 0, other = 0;
 
+    const QRegularExpression vowelRegex = QRegularExpression("[aeiouAEIOU]");
+    const QRegularExpression consonantRegex = QRegularExpression("[b-df-hj-nq-tv-zB-DF-HJ-NQ-TV-Z]");
 
+    for (int i = 0; i < message.size(); i++) {
+        if (vowelRegex.match(QString::fromLocal8Bit(&message[i])).hasMatch()) {
+            vowels++;
+        } else if (consonantRegex.match(QString::fromLocal8Bit(&message[i])).hasMatch()) {
+            consonants++;
+        } else {
+            other++;
+        }
+    }
 
     stringstream ss;
     ss << "Vowels: " << vowels << " Consonants: " << consonants << " Other Characters: " << other;
